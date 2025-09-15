@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ujian Online Modern - SiLungguh</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" xintegrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .main-card {
+            background-color: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .btn-primary:hover:not(:disabled) {
+            background-color: #4338ca;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+        .btn-primary:disabled {
+            background-color: #a5b4fc;
+            cursor: not-allowed;
+            opacity: 0.8;
+            box-shadow: none;
+        }
+        .input-modern, .select-modern {
+            background-color: #f9fafb;
+            border: 1px solid #d1d5db;
+            color: #111827;
+            border-radius: 0.75rem;
+            padding: 0.9rem 1.25rem;
+            transition: all 0.2s ease-in-out;
+        }
+        .input-modern:focus, .select-modern:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px #c7d2fe;
+        }
+        .loader {
+            border: 5px solid #e5e7eb;
+            border-top: 5px solid #4f46e5;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .fade-in { animation: fadeInAnimation 0.5s ease-in-out; }
+        @keyframes fadeInAnimation {
+            0% { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes logo-in {
+            0% { transform: scale(0) rotate(-45deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-logo-in { animation: logo-in 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+
+        @keyframes text-fade-in {
+            0% { opacity: 0; transform: translateY(20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-text-in {
+            animation: text-fade-in 0.7s ease-out forwards;
+            animation-delay: 0.5s;
+        }
+        .exam-card {
+            border: 2px solid #e5e7eb;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .exam-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            border-color: #4f46e5;
+        }
+        .exam-card.selected {
+            border-color: #4f46e5;
+            background-color: #eef2ff;
+            box-shadow: 0 0 0 3px #c7d2fe;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Splash Screen -->
+    <div id="splash-screen" class="fixed inset-0 bg-gray-100 flex flex-col items-center justify-center z-50 transition-opacity duration-700 ease-in-out">
+        <img src="https://res.cloudinary.com/dt1nrarpq/image/upload/v1757649608/LOGO_AUBA_dmoasa.png" alt="AUBA Logo" class="w-40 h-auto mb-4 animate-logo-in">
+        <div class="text-center opacity-0 animate-text-in">
+            <h1 class="text-4xl font-extrabold text-indigo-600 tracking-tight">AUBA</h1>
+            <p class="text-lg text-gray-600">Aplikasi Ujian Berbasis Asesmen</p>
+        </div>
+    </div>
+
+    <div id="app" class="w-full max-w-4xl mx-auto hidden">
+
+        <!-- Student Login Screen (Default) -->
+        <div id="student-login-screen" class="main-card p-6 md:p-10 relative fade-in">
+             <div class="text-center mb-8">
+                <img id="school-logo" src="" alt="Logo Sekolah" class="mx-auto h-24 mb-4 hidden">
+                <h1 id="school-name" class="text-3xl sm:text-4xl font-extrabold text-indigo-600 tracking-tight">Memuat...</h1>
+                <p id="app-name" class="text-xl font-semibold text-gray-800 mt-1"></p>
+                <p id="app-tagline" class="text-md text-gray-500"></p>
+             </div>
+             
+             <div id="student-loader" class="flex justify-center items-center h-48"><div class="loader"></div></div>
+             
+             <div id="student-form-container" class="hidden space-y-5">
+                <div>
+                    <label for="student-class-select" class="block font-semibold text-gray-700 mb-2">Pilih Kelas Anda</label>
+                    <select id="student-class-select" class="select-modern w-full"></select>
+                </div>
+                <div>
+                    <label for="student-name-select" class="block font-semibold text-gray-700 mb-2">Pilih Nama Anda</label>
+                    <select id="student-name-select" class="select-modern w-full" disabled></select>
+                </div>
+                 <div>
+                    <label for="teacher-select" class="block font-semibold text-gray-700 mb-2">Pilih Nama Guru</label>
+                    <select id="teacher-select" class="select-modern w-full" disabled></select>
+                </div>
+                <!-- Container baru untuk Card View Ujian -->
+                <div id="exam-card-container-wrapper" class="hidden">
+                    <label class="block font-semibold text-gray-700 mb-2">Pilih Ujian yang Tersedia</label>
+                    <div id="exam-card-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-2">
+                    </div>
+                 </div>
+                <div id="student-login-error" class="text-red-500 pt-2 text-center font-semibold"></div>
+                <div class="pt-4">
+                    <button id="start-exam" class="btn-primary w-full py-4 text-lg">
+                        <i class="fas fa-play mr-2"></i>Mulai Ujian
+                    </button>
+                </div>
+             </div>
+
+             <div class="mt-8 text-center border-t border-gray-200 pt-4">
+                <button id="show-admin-login" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 transition">
+                    <i class="fas fa-user-shield mr-1"></i> Login Sebagai Guru
+                </button>
+            </div>
+        </div>
+        
+        <!-- Admin Login -->
+        <div id="admin-login-screen" class="hidden main-card p-6 md:p-10 fade-in">
+            <h2 class="text-3xl font-extrabold text-center text-gray-800 mb-6">Login Guru</h2>
+            <div class="space-y-5">
+                <div>
+                    <label for="admin-username" class="block font-semibold text-gray-700 mb-2">Username</label>
+                    <input type="text" id="admin-username" class="input-modern w-full" placeholder="Masukkan username Anda">
+                </div>
+                <div>
+                    <label for="admin-password" class="block font-semibold text-gray-700 mb-2">Password</label>
+                    <input type="password" id="admin-password" class="input-modern w-full" placeholder="••••••••••">
+                </div>
+                <div id="admin-login-error" class="text-red-500 pt-2 text-center font-semibold"></div>
+                <div class="pt-4 flex flex-col sm:flex-row gap-4">
+                    <button id="admin-login-btn" class="btn-primary w-full sm:flex-1 py-3 text-lg bg-green-600 hover:bg-green-700">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <button class="back-to-student-login btn-primary w-full sm:w-auto bg-gray-600 hover:bg-gray-700 px-6 py-3">
+                        <i class="fas fa-arrow-left mr-2"></i>Kembali
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Panel Hub -->
+        <div id="admin-panel" class="hidden main-card p-6 md:p-10 text-center fade-in">
+            <h2 class="text-3xl font-extrabold text-center text-gray-800 mb-2">Panel Guru</h2>
+            <p id="welcome-teacher" class="text-center text-gray-600 mb-8"></p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <button id="show-buat-ujian-btn" class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col items-center">
+                    <i class="fas fa-plus-circle text-5xl text-indigo-500 mb-4"></i>
+                    <span class="text-xl font-bold text-gray-800">Buat Ujian Baru</span>
+                    <span class="text-sm text-gray-500 mt-1">Gunakan AI untuk membuat soal</span>
+                </button>
+                <button id="show-rekap-btn" class="bg-white p-8 rounded-2xl shadow-lg hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex flex-col items-center">
+                    <i class="fas fa-chart-pie text-5xl text-orange-500 mb-4"></i>
+                    <span class="text-xl font-bold text-gray-800">Lihat Rekap Hasil</span>
+                    <span class="text-sm text-gray-500 mt-1">Analisis performa siswa</span>
+                </button>
+            </div>
+            <button class="back-to-student-login btn-primary w-full max-w-xs mx-auto bg-red-600 hover:bg-red-700 px-6 py-3 mt-10">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+        </div>
+
+        <!-- Buat Ujian Screen -->
+        <div id="buat-ujian-screen" class="hidden main-card p-6 md:p-10 fade-in">
+            <h2 class="text-3xl font-extrabold text-center text-gray-800 mb-6">Buat Ujian Baru</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
+                <div class="md:col-span-2">
+                    <label for="admin-teacher-input" class="block font-semibold text-gray-700 mb-2">Nama Guru</label>
+                    <input type="text" id="admin-teacher-input" class="input-modern w-full bg-gray-200" disabled>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="mapel-select" class="block font-semibold text-gray-700 mb-2">Pilih Mata Pelajaran</label>
+                    <select id="mapel-select" class="select-modern w-full"></select>
+                </div>
+                <div>
+                    <label for="kelas" class="block font-semibold text-gray-700 mb-2">Untuk Kelas</label>
+                    <input type="text" id="kelas" class="input-modern w-full" placeholder="Contoh: XII IPS 1">
+                </div>
+                <div>
+                    <label for="poin" class="block font-semibold text-gray-700 mb-2">Poin per Soal</label>
+                    <input type="number" id="poin" class="input-modern w-full" placeholder="Contoh: 10">
+                </div>
+                 <div class="md:col-span-2">
+                    <label for="jumlah-soal" class="block font-semibold text-gray-700 mb-2">Jumlah Soal</label>
+                    <input type="number" id="jumlah-soal" class="input-modern w-full" placeholder="Contoh: 25">
+                </div>
+            </div>
+            <div id="admin-panel-error" class="text-red-500 my-4 text-center font-semibold"></div>
+            <button id="generate-soal" class="btn-primary w-full py-4 text-lg mb-6">
+                <i class="fas fa-magic mr-2"></i>Generate Soal dengan AI
+            </button>
+            <div id="generation-status" class="text-center font-semibold my-4 text-indigo-600"></div>
+            <div id="loader-generate" class="hidden flex justify-center items-center h-40"><div class="loader"></div></div>
+            <div id="soal-preview" class="hidden mt-6">
+                 <h3 class="text-2xl font-bold text-center text-gray-800 mb-4">Pratinjau Soal</h3>
+                 <div id="soal-list-preview" class="space-y-4 max-h-96 overflow-y-auto p-4 bg-gray-50 rounded-xl border"></div>
+                 <p id="publish-status" class="text-center font-semibold my-4"></p>
+                 <button id="publish-btn" class="btn-primary w-full bg-green-600 hover:bg-green-700 py-4 text-lg mt-4">
+                    <i class="fas fa-upload mr-2"></i>Publish Ujian ke Siswa
+                 </button>
+            </div>
+            <!-- Riwayat Ujian yang Dibuat -->
+            <div id="exam-history-container" class="mt-10 hidden">
+                <h3 class="text-2xl font-bold text-center text-gray-800 mb-4 border-t pt-6">Riwayat Ujian Dibuat</h3>
+                <div class="overflow-x-auto bg-white rounded-xl border">
+                    <table class="w-full text-left">
+                        <thead style="background-color: #59C3C3;">
+                            <tr><th class="p-3 text-left text-xs font-semibold text-white uppercase">Mata Pelajaran</th><th class="p-3 text-left text-xs font-semibold text-white uppercase">Tgl. Publish</th><th class="p-3 text-left text-xs font-semibold text-white uppercase">ID Ujian</th><th class="p-3 text-left text-xs font-semibold text-white uppercase">Aksi</th></tr>
+                        </thead>
+                        <tbody id="exam-history-body" class="divide-y"></tbody>
+                    </table>
+                </div>
+            </div>
+            <button class="back-to-admin-panel btn-primary w-full max-w-xs mx-auto bg-gray-600 hover:bg-gray-700 px-6 py-3 mt-8">
+                <i class="fas fa-arrow-left mr-2"></i>Kembali
+            </button>
+        </div>
+
+        <!-- Rekap Hasil Screen (Struktur tidak berubah) -->
+        <div id="rekap-screen" class="hidden main-card p-6 md:p-10 fade-in">
+            <h2 class="text-3xl font-extrabold text-center text-gray-800 mb-6">Rekapitulasi Hasil Ujian</h2>
+            <div id="rekap-loader" class="flex justify-center items-center h-40"><div class="loader"></div></div>
+            <div id="rekap-content" class="hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <div>
+                        <label for="rekap-kelas-filter" class="block font-semibold text-gray-700 mb-2">Filter Kelas</label>
+                        <select id="rekap-kelas-filter" class="select-modern w-full"></select>
+                    </div>
+                    <div>
+                        <label for="rekap-ujian-filter" class="block font-semibold text-gray-700 mb-2">Filter Mata Pelajaran</label>
+                        <select id="rekap-ujian-filter" class="select-modern w-full"></select>
+                    </div>
+                </div>
+                <div id="rekap-data-view" class="hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 text-center">
+                        <div class="bg-gray-50 p-4 rounded-xl"><p class="font-semibold text-gray-600">Total Peserta</p><p id="rekap-peserta" class="text-4xl font-bold text-indigo-600">0</p></div>
+                        <div class="bg-gray-50 p-4 rounded-xl"><p class="font-semibold text-gray-600">Nilai Rata-rata</p><p id="rekap-rata-rata" class="text-4xl font-bold text-green-600">0</p></div>
+                        <div class="bg-gray-50 p-4 rounded-xl"><p class="font-semibold text-gray-600">Tingkat Kelulusan</p><p id="rekap-kelulusan" class="text-4xl font-bold text-orange-500">0%</p></div>
+                    </div>
+                    <button id="download-xlsx-btn" class="btn-primary bg-green-600 hover:bg-green-700 py-3 px-4 mb-4 w-full"><i class="fas fa-file-excel mr-2"></i>Download Hasil (XLSX)</button>
+                    <div class="overflow-x-auto bg-white rounded-xl border">
+                        <table id="rekap-table" class="w-full text-left">
+                            <thead id="rekap-table-head" class="bg-gray-50"></thead>
+                            <tbody id="rekap-table-body" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                    <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white p-4 rounded-xl shadow-md"><h3 class="text-lg font-bold text-center text-gray-800 mb-2">Distribusi Skor</h3><canvas id="skor-chart"></canvas></div>
+                        <div class="bg-white p-4 rounded-xl shadow-md"><h3 class="text-lg font-bold text-center text-gray-800 mb-2">Status Kelulusan</h3><canvas id="lulus-chart"></canvas></div>
+                    </div>
+                </div>
+                <p id="rekap-no-data" class="text-center font-semibold py-8 text-gray-500 hidden">Tidak ada data.</p>
+            </div>
+            <button class="back-to-admin-panel btn-primary w-full max-w-xs mx-auto bg-gray-600 hover:bg-gray-700 px-6 py-3 mt-8"><i class="fas fa-arrow-left mr-2"></i>Kembali</button>
+        </div>
+
+        <!-- Exam Screen (Struktur tidak berubah) -->
+        <div id="exam-screen" class="hidden main-card p-4 md:p-8 fade-in">
+            <div class="flex flex-col md:flex-row justify-between items-start mb-4 border-b border-gray-200 pb-4">
+                <div class="text-left mb-4 md:mb-0"><h2 id="exam-title" class="text-3xl font-extrabold text-indigo-600"></h2><p id="student-info" class="font-semibold text-gray-600"></p></div>
+                <div class="text-center rounded-xl bg-gray-100 px-6 py-2 w-full md:w-auto"><p class="font-bold text-gray-600">SKOR ANDA</p><p id="score" class="text-5xl font-extrabold text-indigo-600">0</p></div>
+            </div>
+            <div id="question-container" class="mt-6"><p id="question-number" class="font-semibold text-indigo-600 mb-2"></p><p id="question-text" class="text-xl font-semibold text-gray-800 mb-6"></p><div id="options-container" class="space-y-3"></div></div>
+            <div class="mt-8 flex justify-between items-center"><p id="progress-text" class="font-semibold text-gray-500"></p><button id="next-button" class="btn-primary px-10 py-3 text-lg">Selanjutnya <i class="fas fa-arrow-right ml-2"></i></button></div>
+        </div>
+
+        <!-- Result Screen (Struktur tidak berubah) -->
+        <div id="result-screen" class="hidden main-card p-6 md:p-10 text-center fade-in">
+            <i id="result-icon" class="text-7xl mb-4"></i>
+            <h2 class="text-4xl font-extrabold text-gray-800 mb-4">Ujian Selesai!</h2>
+            <p class="text-xl text-gray-600 mb-2">Skor Akhir Anda:</p>
+            <p id="final-score" class="text-8xl font-extrabold text-indigo-600 mb-8">100</p>
+            <p id="result-message" class="text-2xl font-bold mb-6"></p>
+            <p id="save-status" class="text-lg font-semibold text-gray-500 mb-8"></p>
+            <button class="back-to-student-login btn-primary w-full max-w-sm mx-auto bg-green-600 hover:bg-green-700 px-8 py-4 text-lg"><i class="fas fa-check mr-2"></i>Selesai</button>
+        </div>
+
+    </div>
+
+    <script type="module">
+        // ===================================================================================
+        // KONFIGURASI APLIKASI
+        // ===================================================================================
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyftCNp4STTMCA5Ii8bru3cNY_3F3jp_-_1Pf2MFhBYJ2-GVEJQQfcxJ2C_ZbE95AUo9Q/exec';
+        let config = {};
+
+        // ===================================================================================
+        // ELEMEN DOM
+        // ===================================================================================
+        const screens = {
+            studentLogin: document.getElementById('student-login-screen'),
+            adminLogin: document.getElementById('admin-login-screen'),
+            adminPanel: document.getElementById('admin-panel'),
+            buatUjian: document.getElementById('buat-ujian-screen'),
+            rekap: document.getElementById('rekap-screen'),
+            exam: document.getElementById('exam-screen'),
+            result: document.getElementById('result-screen'),
+        };
+
+        const studentLoginForm = {
+            loader: document.getElementById('student-loader'),
+            container: document.getElementById('student-form-container'),
+            classSelect: document.getElementById('student-class-select'),
+            nameSelect: document.getElementById('student-name-select'),
+            teacherSelect: document.getElementById('teacher-select'),
+            examCardContainer: document.getElementById('exam-card-container'),
+            examCardWrapper: document.getElementById('exam-card-container-wrapper'),
+            startBtn: document.getElementById('start-exam'),
+            errorMsg: document.getElementById('student-login-error')
+        };
+        
+        const adminLoginForm = {
+            usernameInput: document.getElementById('admin-username'),
+            passwordInput: document.getElementById('admin-password'),
+            loginBtn: document.getElementById('admin-login-btn'),
+            errorMsg: document.getElementById('admin-login-error')
+        };
+        
+        const adminPanelForm = {
+            mapelSelect: document.getElementById('mapel-select'),
+            kelas: document.getElementById('kelas'),
+            teacherInput: document.getElementById('admin-teacher-input'),
+            poin: document.getElementById('poin'),
+            jumlahSoal: document.getElementById('jumlah-soal'),
+            generateBtn: document.getElementById('generate-soal'),
+            loader: document.getElementById('loader-generate'),
+            status: document.getElementById('generation-status'),
+            previewContainer: document.getElementById('soal-preview'),
+            previewList: document.getElementById('soal-list-preview'),
+            publishBtn: document.getElementById('publish-btn'),
+            publishStatus: document.getElementById('publish-status'),
+            errorMsg: document.getElementById('admin-panel-error')
+        };
+
+        const examElements = {
+            title: document.getElementById('exam-title'),
+            studentInfo: document.getElementById('student-info'),
+            score: document.getElementById('score'),
+            questionNumber: document.getElementById('question-number'),
+            questionText: document.getElementById('question-text'),
+            optionsContainer: document.getElementById('options-container'),
+            nextButton: document.getElementById('next-button'),
+            progressText: document.getElementById('progress-text'),
+        };
+
+        const resultElements = {
+            icon: document.getElementById('result-icon'),
+            finalScore: document.getElementById('final-score'),
+            message: document.getElementById('result-message'),
+            saveStatus: document.getElementById('save-status')
+        };
+        
+        // ===================================================================================
+        // STATE APLIKASI
+        // ===================================================================================
+        let studentsData = [];
+        let examsData = [];
+        let teachersData = [];
+        let mapelData = []; // Tambahkan state baru untuk data mapel
+        let allResultsData = [];
+        let currentExam = {};
+        let loggedInTeacher = null;
+        let generatedExamData = null;
+        let skorChartInstance, lulusChartInstance;
+
+        // ===================================================================================
+        // FUNGSI UTAMA & NAVIGASI
+        // ===================================================================================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const splashScreen = document.getElementById('splash-screen');
+            const appContainer = document.getElementById('app');
+
+            const minSplashTime = new Promise(resolve => setTimeout(resolve, 5000));
+            const appReady = init();
+
+            Promise.all([minSplashTime, appReady]).then(() => {
+                splashScreen.classList.add('opacity-0');
+                splashScreen.addEventListener('transitionend', () => {
+                    splashScreen.classList.add('hidden');
+                    appContainer.classList.remove('hidden');
+                    appContainer.classList.add('fade-in');
+                    // Inisialisasi event listener setelah semua siap
+                    initAdminLogin();
+                    setupStartExam(); // Nama fungsi yang benar
+                    initNavigations();
+                }, { once: true });
+            });
+        });
+
+        function applyConfig(configData) {
+            config = configData;
+            document.getElementById('school-name').textContent = config.schoolName || "NAMA SEKOLAH ANDA";
+            
+            if (config.schoolSubtitle) {
+                const parts = config.schoolSubtitle.split(',');
+                document.getElementById('app-name').textContent = parts[0] ? parts[0].trim() : '';
+                document.getElementById('app-tagline').textContent = parts[1] ? parts[1].trim() : '';
+            }
+
+            const logoEl = document.getElementById('school-logo');
+            if (config.schoolLogo) {
+                logoEl.src = config.schoolLogo;
+                logoEl.classList.remove('hidden');
+            } else {
+                logoEl.classList.add('hidden');
+            }
+        }
+
+        function switchScreen(screenName) {
+            Object.values(screens).forEach(screen => screen.classList.add('hidden'));
+            if (screens[screenName]) {
+                screens[screenName].classList.remove('hidden');
+                screens[screenName].classList.add('fade-in');
+            }
+            if (screenName === 'studentLogin') {
+                loggedInTeacher = null; // Logout teacher
+                resetAdminPanel();
+            }
+            if (screenName === 'adminPanel') {
+                document.getElementById('welcome-teacher').textContent = `Selamat datang, ${loggedInTeacher.namaGuru}!`;
+                const dataView = document.getElementById('rekap-data-view');
+                if (dataView) dataView.classList.add('hidden');
+            }
+        }
+
+        // ===================================================================================
+        // INISIALISASI
+        // ===================================================================================
+        async function init() {
+            studentLoginForm.container.classList.add('hidden');
+            studentLoginForm.loader.classList.remove('hidden');
+            studentLoginForm.errorMsg.textContent = '';
+            
+            return new Promise(async (resolve, reject) => {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'getInitialData' })
+                });
+                if (!response.ok) throw new Error(`Server Error: ${response.status}.`);
+                
+                const result = await response.json();
+                if (result.success) {
+                    const { students, exams, teachers, mapel, config: remoteConfig } = result.data;
+                    applyConfig(remoteConfig);
+                    studentsData = students;
+                    examsData = exams;
+                    teachersData = teachers;
+                    mapelData = mapel; // Simpan data mapel ke state
+                    populateClassDropdown();
+                    studentLoginForm.container.classList.remove('hidden');
+                    resolve(); // Sinyalkan bahwa inisialisasi berhasil
+                } else {
+                    studentLoginForm.errorMsg.textContent = result.message || "Gagal memuat data awal.";
+                    reject(new Error(result.message || "Gagal memuat data awal.")); // Sinyalkan kegagalan
+                }
+            }).catch(error => {
+                studentLoginForm.errorMsg.textContent = `Terjadi kesalahan jaringan: ${error.message}. Coba muat ulang halaman.`;
+            }).finally(() => {
+                 studentLoginForm.loader.classList.add('hidden');
+            });
+        }
+
+        function initNavigations() {
+            document.getElementById('show-admin-login').addEventListener('click', () => switchScreen('adminLogin'));
+            document.querySelectorAll('.back-to-student-login').forEach(btn => btn.addEventListener('click', () => window.location.reload()));
+            document.getElementById('show-buat-ujian-btn').addEventListener('click', setupBuatUjianScreen);
+            document.getElementById('show-rekap-btn').addEventListener('click', setupRekapScreen); // Nama fungsi yang benar
+            document.querySelectorAll('.back-to-admin-panel').forEach(btn => btn.addEventListener('click', () => switchScreen('adminPanel')));
+            examElements.nextButton.addEventListener('click', nextQuestion);
+
+            // Sentralisasi event listener untuk form login siswa
+            studentLoginForm.classSelect.addEventListener('change', populateNameDropdown); // Sudah benar
+            studentLoginForm.nameSelect.addEventListener('change', populateTeacherDropdown); // Sudah benar
+            studentLoginForm.teacherSelect.addEventListener('change', displayExamCards);
+        }
+        
+        async function initAdminLogin() {
+             adminLoginForm.loginBtn.addEventListener('click', async () => {
+                const username = adminLoginForm.usernameInput.value.trim();
+                const password = adminLoginForm.passwordInput.value;
+                adminLoginForm.errorMsg.textContent = '';
+
+                if (!username || !password) {
+                    adminLoginForm.errorMsg.textContent = 'Username dan password harus diisi.';
+                    return;
+                }
+                
+                adminLoginForm.loginBtn.disabled = true;
+                adminLoginForm.loginBtn.innerHTML = '<div class="loader !w-6 !h-6 !border-4 mx-auto"></div>';
+
+                try {
+                    const response = await fetch(SCRIPT_URL, {
+                        method: 'POST',
+                        body: JSON.stringify({ action: 'adminLogin', data: { username, password } })
+                    });
+                    if(!response.ok) throw new Error("Gagal terhubung ke server.");
+
+                    const result = await response.json();
+                    if(result.success) {
+                        loggedInTeacher = result.data;
+                        switchScreen('adminPanel');
+                        adminLoginForm.usernameInput.value = '';
+                        adminLoginForm.passwordInput.value = '';
+                    } else {
+                        throw new Error(result.message);
+                    }
+                } catch (error) {
+                    adminLoginForm.errorMsg.textContent = error.message;
+                } finally {
+                    adminLoginForm.loginBtn.disabled = false;
+                    adminLoginForm.loginBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>Login';
+                }
+            });
+        }
+        
+        function setupBuatUjianScreen() {
+            if (!loggedInTeacher) {
+                alert("Sesi guru tidak valid. Silakan login kembali.");
+                window.location.reload();
+                return;
+            }
+
+            adminPanelForm.teacherInput.value = loggedInTeacher.namaGuru;
+            const mapelSelect = adminPanelForm.mapelSelect;
+            mapelSelect.innerHTML = '<option value="">-- Pilih Mata Pelajaran --</option>';
+            
+            // Logika baru: Ambil mapel dari sheet 'NamaMapel' yang cocok dengan guru yang login
+            if (mapelData && loggedInTeacher) {
+                const teacherSubjects = [...new Set(mapelData.filter(m => m.namaGuru === loggedInTeacher.namaGuru).map(m => m.mataPelajaran))];
+                teacherSubjects.forEach(mapel => {
+                    if (mapel) mapelSelect.innerHTML += `<option value="${mapel}">${mapel}</option>`;
+                });
+            }
+
+            if(config.kelas) adminPanelForm.kelas.value = config.kelas;
+            if(config.jumlahSoal) adminPanelForm.jumlahSoal.value = config.jumlahSoal;
+            if(config.poin) adminPanelForm.poin.value = config.poin;
+
+            adminPanelForm.generateBtn.addEventListener('click', handleGenerateSoal);
+            adminPanelForm.publishBtn.addEventListener('click', handlePublishExam);
+            
+            displayExamHistory(loggedInTeacher.namaGuru);
+            switchScreen('buatUjian');
+        }
+
+        function displayExamHistory(teacherName) {
+            const historyContainer = document.getElementById('exam-history-container');
+            const historyBody = document.getElementById('exam-history-body');
+            historyBody.innerHTML = '';
+
+            const teacherExams = examsData
+                .filter(exam => exam.namaGuru === teacherName)
+                .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
+
+            if (teacherExams.length > 0) {
+                teacherExams.forEach(exam => {
+                    const publishedDate = new Date(exam.publishedAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-gray-50';
+                    row.innerHTML = `
+                        <td class="p-3 font-semibold text-gray-800">${exam.mataPelajaran}</td>
+                        <td class="p-3 text-gray-600">${publishedDate}</td>
+                        <td class="p-3 text-gray-600"><span class="font-mono bg-gray-100 px-2 py-1 rounded-md text-sm">${exam.idUjian}</span></td>
+                        <td class="p-3 flex items-center gap-2">
+                            <button title="Update Ujian" class="update-exam-btn btn-primary text-xs !rounded-md px-2 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 shadow-none" data-exam-id="${exam.idUjian}">
+                                <i class="fas fa-pencil-alt"></i>
+                            </button>
+                            <button title="Hapus Ujian" class="delete-exam-btn btn-primary text-xs !rounded-md px-2 py-1 bg-red-100 hover:bg-red-200 text-red-700 shadow-none" data-exam-id="${exam.idUjian}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    `;
+                    historyBody.appendChild(row);
+                });
+                historyContainer.classList.remove('hidden');
+            }
+        }
+
+        async function handleGenerateSoal() {
+            adminPanelForm.errorMsg.textContent = '';
+            if (!config.apiKey) {
+                adminPanelForm.errorMsg.textContent = "API Key belum diatur di Spreadsheet Konfigurasi.";
+                return;
+            }
+            const { mapelSelect, kelas, poin, jumlahSoal, teacherInput } = adminPanelForm;
+            if (!mapelSelect.value || !kelas.value || !poin.value || !jumlahSoal.value || !teacherInput.value) {
+                adminPanelForm.errorMsg.textContent = "Semua field wajib diisi!";
+                return;
+            }
+            adminPanelForm.generateBtn.disabled = true;
+            adminPanelForm.status.textContent = "Menghubungi AI untuk membuat soal, mohon tunggu...";
+            adminPanelForm.loader.classList.remove('hidden');
+            adminPanelForm.previewContainer.classList.add('hidden');
+
+            try {
+                const prompt = `Buatkan ${jumlahSoal.value} soal ujian pilihan ganda dalam format JSON tentang "${mapelSelect.value}" untuk siswa kelas ${kelas.value}. Setiap soal harus memiliki properti "soal", "pilihan" (array berisi ${config.jumlahJawaban || 4} string opsi), dan "jawaban" (string yang berisi jawaban benar). Pastikan JSON valid.`;
+                const apiKey = config.apiKey; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }],
+                    generationConfig: { responseMimeType: "application/json" }
+                };
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!response.ok) throw new Error(`API request failed: ${response.status}`);
+                const result = await response.json();
+                if(!result.candidates || !result.candidates[0].content.parts[0].text) throw new Error("Respon AI tidak valid.");
+                
+                const jsonText = result.candidates[0].content.parts[0].text;
+                const questions = JSON.parse(jsonText);
+                generatedExamData = {
+                    mapel: mapelSelect.value,
+                    kelas: kelas.value,
+                    poinPerSoal: parseInt(poin.value),
+                    namaGuru: teacherInput.value,
+                    questions: questions
+                };
+                displaySoalPreview(questions);
+            } catch (error) {
+                adminPanelForm.status.textContent = "Gagal membuat soal.";
+                adminPanelForm.errorMsg.textContent = `Terjadi kesalahan: ${error.message}`;
+            } finally {
+                adminPanelForm.generateBtn.disabled = false;
+                adminPanelForm.loader.classList.add('hidden');
+            }
+        }
+        
+        function displaySoalPreview(questions) {
+            adminPanelForm.status.textContent = "";
+            adminPanelForm.previewContainer.classList.remove('hidden');
+            adminPanelForm.previewList.innerHTML = '';
+            questions.forEach((q, index) => {
+                const div = document.createElement('div');
+                div.className = 'p-3 border-b';
+                let content = `<p class="font-semibold">${index + 1}. ${q.soal}</p>`;
+                if (q.pilihan) {
+                    content += `<ul class="list-disc pl-6 mt-2 text-sm">`;
+                    q.pilihan.forEach(opt => {
+                        const isCorrect = opt === q.jawaban;
+                        content += `<li class="${isCorrect ? 'text-green-600 font-bold' : 'text-gray-600'}">${opt} ${isCorrect ? '<i class="fas fa-check ml-1"></i>' : ''}</li>`;
+                    });
+                    content += `</ul>`;
+                }
+                div.innerHTML = content;
+                adminPanelForm.previewList.appendChild(div);
+            });
+            adminPanelForm.publishStatus.textContent = '';
+            adminPanelForm.publishBtn.disabled = false;
+        }
+
+        async function handlePublishExam() {
+            if (!generatedExamData) {
+                adminPanelForm.publishStatus.innerText = "Tidak ada data soal untuk dipublish.";
+                return;
+            }
+            adminPanelForm.publishBtn.disabled = true;
+            adminPanelForm.publishStatus.innerText = "Menyimpan ke Spreadsheet...";
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'publishExam', data: generatedExamData })
+                });
+                if (!response.ok) throw new Error(`Network error: ${response.statusText}`);
+                const result = await response.json();
+                if (result.success) {
+                    adminPanelForm.publishStatus.innerText = `Ujian berhasil dipublikasikan! Kembali ke panel...`;
+                    setTimeout(() => {
+                       switchScreen('adminPanel');
+                       resetAdminPanel();
+                    }, 2000);
+                } else {
+                    throw new Error(result.message || "Unknown error.");
+                }
+            } catch (error) {
+                adminPanelForm.publishStatus.innerText = `Gagal publish: ${error.message}`;
+                adminPanelForm.publishBtn.disabled = false;
+            }
+        }
+
+        function resetAdminPanel() {
+            adminPanelForm.status.textContent = '';
+            adminPanelForm.previewContainer.classList.add('hidden');
+            adminPanelForm.publishStatus.textContent = '';
+            adminPanelForm.errorMsg.textContent = '';
+            generatedExamData = null;
+        }
+
+        // Event delegation untuk tombol copy
+        document.addEventListener('click', async function(e) {
+            const updateBtn = e.target.closest('.update-exam-btn');
+            const deleteBtn = e.target.closest('.delete-exam-btn');
+
+            if (updateBtn) {
+                const examId = updateBtn.dataset.examId;
+                const examToUpdate = examsData.find(ex => ex.idUjian === examId);
+                if (examToUpdate) {
+                    // Isi form dengan data ujian yang ada
+                    adminPanelForm.mapelSelect.value = examToUpdate.mataPelajaran;
+                    adminPanelForm.kelas.value = examToUpdate.kelas;
+                    adminPanelForm.poin.value = examToUpdate.poinPerSoal;
+                    
+                    // Tampilkan soal di pratinjau
+                    const questions = JSON.parse(examToUpdate.dataSoalJson);
+                    generatedExamData = { ...examToUpdate, questions }; // Simpan untuk di-publish ulang
+                    displaySoalPreview(questions);
+                    
+                    // Scroll ke atas halaman
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    alert('Data ujian telah dimuat ke form. Anda bisa mengedit dan mem-publish ulang.');
+                }
+            }
+
+            if (deleteBtn) {
+                const examId = deleteBtn.dataset.examId;
+                if (confirm(`Apakah Anda yakin ingin menghapus ujian dengan ID: ${examId}? Aksi ini tidak dapat dibatalkan.`)) {
+                    try {
+                        const response = await fetch(SCRIPT_URL, {
+                            method: 'POST',
+                            body: JSON.stringify({ action: 'deleteExam', data: { idUjian: examId } })
+                        });
+                        const result = await response.json();
+                        if (!result.success) throw new Error(result.message);
+                        alert('Ujian berhasil dihapus. Halaman akan dimuat ulang untuk memperbarui data.');
+                        window.location.reload(); // Muat ulang untuk sinkronisasi data
+                    } catch (error) { alert(`Gagal menghapus ujian: ${error.message}`); }
+                }
+            }
+        });
+
+        async function setupRekapScreen() { // Nama fungsi yang benar
+            switchScreen('rekap');
+            const loader = document.getElementById('rekap-loader');
+            const content = document.getElementById('rekap-content');
+            loader.classList.remove('hidden');
+            content.classList.add('hidden');
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'getResults' })
+                });
+                if (!response.ok) throw new Error('Gagal mengambil data rekap.');
+                const result = await response.json();
+                if (!result.success) throw new Error(result.message);
+                allResultsData = result.data;
+                populateRekapFilters();
+                updateRekapView();
+            } catch (error) {
+                document.getElementById('rekap-no-data').textContent = `Error: ${error.message}`;
+            } finally {
+                loader.classList.add('hidden');
+                content.classList.remove('hidden');
+            }
+        }
+
+        function populateRekapFilters() {
+            const kelasFilter = document.getElementById('rekap-kelas-filter');
+            const ujianFilter = document.getElementById('rekap-ujian-filter');
+            const uniqueKelas = [...new Set(allResultsData.map(item => item.kelas))];
+            const uniqueUjian = [...new Set(allResultsData.map(item => item.mapel))];
+            kelasFilter.innerHTML = '<option value="semua">Semua Kelas</option>';
+            uniqueKelas.forEach(k => kelasFilter.innerHTML += `<option value="${k}">${k}</option>`);
+            ujianFilter.innerHTML = '<option value="semua">Semua Mapel</option>';
+            uniqueUjian.forEach(u => ujianFilter.innerHTML += `<option value="${u}">${u}</option>`);
+            kelasFilter.addEventListener('change', updateRekapView);
+            ujianFilter.addEventListener('change', updateRekapView);
+            document.getElementById('download-xlsx-btn').addEventListener('click', downloadXlsx);
+        }
+
+        function updateRekapView() {
+            const selectedKelas = document.getElementById('rekap-kelas-filter').value;
+            const selectedUjian = document.getElementById('rekap-ujian-filter').value;
+            const dataView = document.getElementById('rekap-data-view');
+            const noData = document.getElementById('rekap-no-data');
+            let filteredData = allResultsData;
+            if (selectedKelas !== 'semua') filteredData = filteredData.filter(d => d.kelas === selectedKelas);
+            if (selectedUjian !== 'semua') filteredData = filteredData.filter(d => d.mapel === selectedUjian);
+            if (filteredData.length === 0) {
+                dataView.classList.add('hidden'); 
+                noData.classList.remove('hidden');
+                return;
+            }
+            dataView.classList.remove('hidden');
+            noData.classList.add('hidden');
+            const totalSkor = filteredData.reduce((sum, item) => sum + Number(item.skor), 0);
+            const rataRata = (filteredData.length > 0) ? (totalSkor / filteredData.length).toFixed(1) : "0";
+            const passingGrade = parseInt(config.passingGrade) || 70;
+            const lulusCount = filteredData.filter(d => Number(d.skor) >= passingGrade).length;
+            const persentaseLulus = (filteredData.length > 0) ? ((lulusCount / filteredData.length) * 100).toFixed(0) : "0";
+            document.getElementById('rekap-peserta').textContent = filteredData.length;
+            document.getElementById('rekap-rata-rata').textContent = rataRata;
+            document.getElementById('rekap-kelulusan').textContent = `${persentaseLulus}%`;
+            displayRekapTable(filteredData, passingGrade);
+            displayRekapCharts(filteredData, passingGrade);
+        }
+        
+        function displayRekapTable(data, passingGrade) {
+            const tableHead = document.getElementById('rekap-table-head');
+            const tableBody = document.getElementById('rekap-table-body');
+            tableHead.innerHTML = `<tr>
+                <th class="p-3 text-left text-xs font-semibold text-gray-500 uppercase">Nama Siswa</th>
+                <th class="p-3 text-left text-xs font-semibold text-gray-500 uppercase">Kelas</th>
+                <th class="p-3 text-left text-xs font-semibold text-gray-500 uppercase">Mapel</th>
+                <th class="p-3 text-left text-xs font-semibold text-gray-500 uppercase">Skor</th>
+                <th class="p-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
+            </tr>`;
+            tableBody.innerHTML = '';
+            data.sort((a,b) => b.skor - a.skor).forEach(item => {
+                const statusLulus = Number(item.skor) >= passingGrade;
+                const statusClass = statusLulus ? 'text-green-600 bg-green-100' : 'text-red-600 bg-red-100';
+                const statusText = statusLulus ? 'Lulus' : 'Tidak Lulus';
+                const row = `<tr class="hover:bg-gray-50">
+                    <td class="p-3 font-semibold text-gray-800">${item.namaSiswa}</td>
+                    <td class="p-3 text-gray-600">${item.kelas}</td>
+                    <td class="p-3 text-gray-600">${item.mapel}</td>
+                    <td class="p-3 font-bold text-indigo-600">${item.skor}</td>
+                    <td class="p-3"><span class="px-2 py-1 text-xs font-bold rounded-full ${statusClass}">${statusText}</span></td>
+                </tr>`;
+                tableBody.innerHTML += row;
+            });
+        }
+        
+        function displayRekapCharts(data, passingGrade) {
+            const skorCtx = document.getElementById('skor-chart').getContext('2d');
+            const lulusCtx = document.getElementById('lulus-chart').getContext('2d');
+            if (skorChartInstance) skorChartInstance.destroy();
+            if (lulusChartInstance) lulusChartInstance.destroy();
+            const skorLabels = ['0-20', '21-40', '41-60', '61-80', '81-100'];
+            const skorData = [0, 0, 0, 0, 0];
+            data.forEach(item => {
+                const skor = Number(item.skor);
+                if (skor <= 20) skorData[0]++;
+                else if (skor <= 40) skorData[1]++;
+                else if (skor <= 60) skorData[2]++;
+                else if (skor <= 80) skorData[3]++;
+                else skorData[4]++;
+            });
+            skorChartInstance = new Chart(skorCtx, {
+                type: 'bar',
+                data: { labels: skorLabels, datasets: [{ label: 'Jumlah Siswa', data: skorData, backgroundColor: '#818cf8', borderColor: '#4f46e5', borderWidth: 2, borderRadius: 8 }] },
+                options: { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }, plugins: { legend: { display: false } } }
+            });
+            const lulusCount = data.filter(d => Number(d.skor) >= passingGrade).length;
+            const tidakLulusCount = data.length - lulusCount;
+            lulusChartInstance = new Chart(lulusCtx, {
+                type: 'doughnut',
+                data: { labels: ['Lulus', 'Tidak Lulus'], datasets: [{ data: [lulusCount, tidakLulusCount], backgroundColor: ['#22c55e', '#ef4444'], borderColor: '#ffffff', borderWidth: 4 }] },
+                options: { plugins: { legend: { position: 'bottom' } } }
+            });
+        }
+        
+        function downloadXlsx() {
+            const selectedKelas = document.getElementById('rekap-kelas-filter').value;
+            const selectedUjian = document.getElementById('rekap-ujian-filter').value;
+            let filteredData = allResultsData;
+            if (selectedKelas !== 'semua') filteredData = filteredData.filter(d => d.kelas === selectedKelas);
+            if (selectedUjian !== 'semua') filteredData = filteredData.filter(d => d.mapel === selectedUjian);
+            const passingGrade = parseInt(config.passingGrade) || 70;
+            const dataToExport = filteredData.map(item => ({
+                "Nama Siswa": item.namaSiswa, "Kelas": item.kelas, "Mata Pelajaran": item.mapel, "ID Ujian": item.idUjian, "Skor": item.skor,
+                "Status": (Number(item.skor) >= passingGrade) ? 'Lulus' : 'Tidak Lulus', "Tanggal Ujian": new Date(item.timestamp).toLocaleString('id-ID')
+            }));
+            const worksheet = XLSX.utils.json_to_sheet(dataToExport);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Hasil Ujian");
+            XLSX.writeFile(workbook, `Rekap_Ujian_${selectedUjian}_${selectedKelas}.xlsx`);
+        }
+
+        // ===================================================================================
+        // LOGIKA UJIAN
+        // ===================================================================================
+        
+        function populateClassDropdown() {
+            const uniqueClasses = [...new Set(studentsData.map(s => s.kelas))].sort();
+            studentLoginForm.classSelect.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+            uniqueClasses.forEach(c => studentLoginForm.classSelect.innerHTML += `<option value="${c}">${c}</option>`);
+        }
+
+        function populateNameDropdown() {
+            const selectedClass = studentLoginForm.classSelect.value;
+            studentLoginForm.nameSelect.innerHTML = '<option value="">-- Pilih Nama --</option>';
+            studentLoginForm.teacherSelect.innerHTML = '<option value="">-- Pilih Guru --</option>';
+            studentLoginForm.nameSelect.disabled = true;
+            studentLoginForm.teacherSelect.disabled = true;
+            studentLoginForm.examCardWrapper.classList.add('hidden');
+
+            if (!selectedClass) return;
+
+            const studentsInClass = studentsData.filter(s => s.kelas === selectedClass).sort((a,b) => a.namaSiswa.localeCompare(b.namaSiswa));
+            studentsInClass.forEach(s => studentLoginForm.nameSelect.innerHTML += `<option value="${s.namaSiswa}">${s.namaSiswa}</option>`);
+            studentLoginForm.nameSelect.disabled = false;
+        }
+
+        function populateTeacherDropdown() {
+            const selectedName = studentLoginForm.nameSelect.value;
+            studentLoginForm.teacherSelect.innerHTML = '<option value="">-- Pilih Guru --</option>';
+            studentLoginForm.teacherSelect.disabled = true;
+            studentLoginForm.examCardWrapper.classList.add('hidden');
+            studentLoginForm.startBtn.disabled = true;
+
+            if (!selectedName) return;
+            
+            // Logika Baru yang Disederhanakan: Ambil semua nama guru unik dari sheet 'NamaMapel'.
+            // Ini lebih andal karena tidak bergantung pada filter kelas yang bisa jadi kosong.
+            const uniqueTeachers = [...new Set(mapelData.map(t => t.namaGuru).filter(Boolean))].sort();
+            
+            uniqueTeachers.forEach(t => studentLoginForm.teacherSelect.innerHTML += `<option value="${t}">${t}</option>`);
+            studentLoginForm.teacherSelect.disabled = false;
+        }
+
+        function displayExamCards() {
+            const selectedClass = studentLoginForm.classSelect.value;
+            const selectedTeacher = studentLoginForm.teacherSelect.value;
+            studentLoginForm.examCardContainer.innerHTML = '';
+            studentLoginForm.examCardWrapper.classList.add('hidden');
+            studentLoginForm.startBtn.disabled = true;
+            currentExam.id = null; // Reset pilihan ujian
+
+            if (!selectedClass || !selectedTeacher) return;
+            
+            // Filter data ujian berdasarkan KELAS dan NAMA GURU yang dipilih.
+            const relevantExams = examsData.filter(e => {
+                // Pastikan baris data memiliki properti 'namaGuru' dan 'kelas' yang valid.
+                if (!e.namaGuru || !e.kelas) return false;
+
+                // Bandingkan dengan menghapus spasi ekstra dan menyamakan huruf (case-insensitive).
+                const isTeacherMatch = String(e.namaGuru).trim().toLowerCase() === String(selectedTeacher).trim().toLowerCase();
+                const isClassMatch = String(e.kelas).trim().toLowerCase() === String(selectedClass).trim().toLowerCase();
+                
+                return isTeacherMatch && isClassMatch;
+            });
+            
+            if (relevantExams.length > 0) {
+                studentLoginForm.examCardWrapper.classList.remove('hidden');
+                relevantExams.forEach(exam => {
+                    if (exam.idUjian && exam.mataPelajaran) {
+                        const card = document.createElement('div');
+                        card.className = 'exam-card p-4 rounded-xl text-center bg-white';
+                        card.dataset.examId = exam.idUjian;
+                        card.innerHTML = `
+                            <i class="fas fa-book-open text-3xl text-indigo-500 mb-2"></i>
+                            <p class="font-bold text-gray-800">${exam.mataPelajaran}</p>
+                            <p class="text-xs text-gray-500">${exam.idUjian}</p>
+                        `;
+                        card.addEventListener('click', () => handleCardSelection(card));
+                        studentLoginForm.examCardContainer.appendChild(card);
+                    }
+                });
+            } else {
+                studentLoginForm.examCardWrapper.classList.remove('hidden');
+                studentLoginForm.examCardContainer.innerHTML = `<p class="text-center text-gray-500 col-span-full">-- Tidak ada ujian yang tersedia untuk guru/kelas ini --</p>`;
+            }
+        }
+
+        function handleCardSelection(selectedCard) {
+            // Hapus kelas 'selected' dari semua kartu
+            document.querySelectorAll('.exam-card').forEach(card => card.classList.remove('selected'));
+            // Tambahkan kelas 'selected' ke kartu yang diklik
+            selectedCard.classList.add('selected');
+            // Simpan ID ujian yang dipilih
+            currentExam.id = selectedCard.dataset.examId;
+            // Aktifkan tombol mulai
+            studentLoginForm.startBtn.disabled = false;
+        }
+
+        function setupStartExam() { // Nama fungsi yang benar
+            studentLoginForm.startBtn.addEventListener('click', () => {
+                const examId = currentExam.id; // Ambil dari state
+                const studentName = studentLoginForm.nameSelect.value;
+                const className = studentLoginForm.classSelect.value;
+                if (!examId || !studentName || !className) {
+                    studentLoginForm.errorMsg.textContent = "Harap lengkapi semua pilihan.";
+                    return;
+                }
+                const selectedExam = examsData.find(e => e.idUjian === examId);
+                if (!selectedExam || !selectedExam.dataSoalJson) {
+                    studentLoginForm.errorMsg.textContent = "Data soal ujian tidak ditemukan.";
+                    return;
+                }
+                try {
+                    const questions = JSON.parse(selectedExam.dataSoalJson);
+                    currentExam = {
+                        id: selectedExam.idUjian, title: selectedExam.mataPelajaran, studentName, className, questions, currentQuestionIndex: 0, score: 0,
+                        pointValue: parseInt(selectedExam.poinPerSoal),
+                    };
+                    startExam();
+                } catch(e) {
+                    studentLoginForm.errorMsg.textContent = "Gagal memuat soal.";
+                }
+            });
+        }
+        
+        function startExam() {
+            switchScreen('exam');
+            examElements.title.textContent = currentExam.title;
+            examElements.studentInfo.textContent = `${currentExam.studentName} - ${currentExam.className}`;
+            examElements.score.textContent = currentExam.score;
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            const q = currentExam.questions[currentExam.currentQuestionIndex];
+            examElements.questionNumber.textContent = `Soal ${currentExam.currentQuestionIndex + 1}`;
+            examElements.questionText.textContent = q.soal;
+            examElements.optionsContainer.innerHTML = '';
+            q.pilihan.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'btn-primary bg-indigo-500 hover:bg-indigo-600 w-full text-left p-4 text-base font-normal';
+                button.textContent = option;
+                button.addEventListener('click', () => selectAnswer(option, q.jawaban, button));
+                examElements.optionsContainer.appendChild(button);
+            });
+            examElements.progressText.textContent = `Soal ${currentExam.currentQuestionIndex + 1} dari ${currentExam.questions.length}`;
+            examElements.nextButton.classList.add('hidden');
+        }
+
+        function selectAnswer(selected, correct, button) {
+            document.querySelectorAll('#options-container button').forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('bg-indigo-500', 'hover:bg-indigo-600');
+                if (btn.textContent === correct) btn.classList.add('bg-green-500');
+                else btn.classList.add('bg-gray-400');
+            });
+            if (selected === correct) {
+                currentExam.score += currentExam.pointValue;
+                examElements.score.textContent = currentExam.score;
+                button.classList.remove('bg-gray-400');
+                button.classList.add('bg-green-500');
+            } else {
+                button.classList.remove('bg-gray-400');
+                button.classList.add('bg-red-500');
+            }
+            examElements.nextButton.classList.remove('hidden');
+        }
+        
+        function nextQuestion() {
+            currentExam.currentQuestionIndex++;
+            if (currentExam.currentQuestionIndex < currentExam.questions.length) displayQuestion();
+            else showResults();
+        }
+
+        async function showResults() {
+            switchScreen('result');
+            const passingGrade = parseInt(config.passingGrade) || 70;
+            const isLulus = currentExam.score >= passingGrade;
+            resultElements.finalScore.textContent = currentExam.score;
+            resultElements.message.textContent = isLulus ? `Selamat, Anda Lulus!` : `Tetap semangat, coba lagi nanti!`;
+            resultElements.icon.className = isLulus ? 'fas fa-check-circle text-green-500' : 'fas fa-times-circle text-red-500';
+            resultElements.message.style.color = isLulus ? '#22c55e' : '#ef4444';
+            resultElements.saveStatus.textContent = "Menyimpan hasil...";
+            try {
+                const resultData = {
+                    namaSiswa: currentExam.studentName, kelas: currentExam.className, mapel: currentExam.title,
+                    idUjian: currentExam.id, skor: currentExam.score,
+                };
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'saveResult', data: resultData })
+                });
+                if (!response.ok) throw new Error('Gagal terhubung ke server.');
+                const result = await response.json();
+                if (result.success) resultElements.saveStatus.textContent = "Hasil berhasil disimpan!";
+                else throw new Error(result.message || 'Gagal menyimpan hasil.');
+            } catch (error) {
+                resultElements.saveStatus.textContent = `Error: ${error.message}`;
+            }
+        }
+        
+    </script>
+</body>
+</html>
